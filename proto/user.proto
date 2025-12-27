@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package auth;
+package user;
 
 message User {
   string id         = 1;
