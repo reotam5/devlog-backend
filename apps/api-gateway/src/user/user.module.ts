@@ -2,7 +2,7 @@ import { AUTH_PACKAGE_NAME } from '@app/common';
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import path from 'path';
-import { UserController } from './user.controller';
+import { UserResolver } from './user.resolver';
 import { UserService } from './user.service';
 
 @Module({
@@ -18,7 +18,6 @@ import { UserService } from './user.service';
       },
     ]),
   ],
-  controllers: [UserController],
-  providers: [UserService],
+  providers: [UserResolver, UserService],
 })
 export class UserModule {}

@@ -20,7 +20,6 @@ export class UserService implements OnModuleInit, UserServiceClient {
     this.userService =
       this.client.getService<UserServiceClient>(USER_SERVICE_NAME);
   }
-
   createUser(request: CreateUserRequest) {
     return this.userService.createUser(request);
   }

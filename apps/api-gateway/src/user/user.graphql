@@ -1,0 +1,52 @@
+type User {
+  id: Int!
+  name: String!
+  email: String!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input CreateUserRequest {
+  name: String!
+  email: String!
+}
+
+input GetUserRequest {
+  id: Int!
+}
+
+input UpdateUserRequest {
+  id: Int!
+  name: String
+  email: String
+}
+
+input DeleteUserRequest {
+  id: Int!
+}
+
+type CreateUserResponse {
+  user: User!
+}
+
+type GetUserResponse {
+  user: User!
+}
+
+type UpdateUserResponse {
+  user: User!
+}
+
+type DeleteUserResponse {
+  success: Boolean!
+}
+
+type Mutation {
+  createUser(request: CreateUserRequest!): CreateUserResponse!
+  updateUser(request: UpdateUserRequest!): UpdateUserResponse!
+  deleteUser(request: DeleteUserRequest!): DeleteUserResponse!
+}
+
+type Query {
+  user(request: GetUserRequest!): GetUserResponse!
+}
