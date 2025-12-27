@@ -1,22 +1,28 @@
-import { CreateUserRequest, GetUserRequest, USER_PACKAGE_NAME, USER_SERVICE_NAME, UserServiceClient } from '@app/common';
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import { type ClientGrpc } from '@nestjs/microservices';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CreateUserInput } from '../user/dto/create-user.input';
+import { User } from '../user/entity/user.entity';
 
 @Injectable()
-export class AuthService implements OnModuleInit {
-  private userService: UserServiceClient;
+export class AuthService {
+  constructor(
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
+  ) {}
 
-  constructor(@Inject(USER_PACKAGE_NAME) private readonly client: ClientGrpc) {}
-
-  onModuleInit() {
-    this.userService = this.client.getService<UserServiceClient>(USER_SERVICE_NAME);
+  getUser(id: string) {
+    return this.usersRepository.findOneBy({ id });
   }
 
-  getUser(request: GetUserRequest) {
-    return this.userService.getUser(request);
-  }
-
-  createUser(request: CreateUserRequest) {
-    return this.userService.createUser(request);
+  createUser(request: CreateUserInput) {
+    return this.usersRepository.save({
+      id: request.id,
+      email: request.email,
+      name: request.name,
+      picture: request.picture || '',
+      createdAt: Date.now().toString(),
+      updatedAt: Date.now().toString(),
+    });
   }
 }

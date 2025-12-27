@@ -3,7 +3,6 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Request } from 'express';
 import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { lastValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 
 @Injectable()
@@ -31,8 +30,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Invalid token');
     }
 
-    let localUser = await lastValueFrom(this.authService.getUser({ id: payload.sub }));
-    if (!localUser.user) {
+    let localUser = await this.authService.getUser(payload.sub);
+    if (!localUser) {
       const token = req.headers.authorization?.split(' ')[1];
       const res = await fetch(`https://${process.env.AUTH0_DOMAIN}/userinfo`, { headers: { Authorization: `Bearer ${token}` } });
       const userInfo = (await res.json()) as {
@@ -42,18 +41,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         picture: string;
       };
 
-      localUser = await lastValueFrom(
-        this.authService.createUser({
-          id: userInfo.sub,
-          name: userInfo.name,
-          email: userInfo.email,
-          picture: userInfo.picture,
-        }),
-      );
+      localUser = await this.authService.createUser({
+        id: userInfo.sub,
+        name: userInfo.name,
+        email: userInfo.email,
+        picture: userInfo.picture,
+      });
     }
 
     return {
-      localUser: localUser.user,
+      localUser: localUser,
       ...payload,
     };
   }

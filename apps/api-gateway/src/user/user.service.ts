@@ -1,30 +1,39 @@
-import { CreateUserRequest, DeleteUserRequest, GetUserRequest, UpdateUserRequest, USER_PACKAGE_NAME, USER_SERVICE_NAME, UserServiceClient } from '@app/common';
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import { type ClientGrpc } from '@nestjs/microservices';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { UpdateUserInput } from './dto/update-user.input';
+import { User } from './entity/user.entity';
 
 @Injectable()
-export class UserService implements OnModuleInit, UserServiceClient {
-  private userService: UserServiceClient;
+export class UserService {
+  constructor(
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
+  ) {}
 
-  constructor(@Inject(USER_PACKAGE_NAME) private readonly client: ClientGrpc) {}
-
-  onModuleInit() {
-    this.userService = this.client.getService<UserServiceClient>(USER_SERVICE_NAME);
+  async getUser(id: string) {
+    const user = await this.usersRepository.findOneBy({ id: id });
+    return { user };
   }
 
-  createUser(request: CreateUserRequest) {
-    return this.userService.createUser(request);
+  async updateUser(request: UpdateUserInput) {
+    const user = await this.usersRepository.findOneBy({ id: request.id });
+    if (!user) {
+      return { user: undefined };
+    }
+    const updatedUser = Object.assign(user, {
+      ...request,
+      updatedAt: Date.now().toString(),
+    });
+    return { user: await this.usersRepository.save(updatedUser) };
   }
 
-  getUser(request: GetUserRequest) {
-    return this.userService.getUser(request);
-  }
-
-  updateUser(request: UpdateUserRequest) {
-    return this.userService.updateUser(request);
-  }
-
-  deleteUser(request: DeleteUserRequest) {
-    return this.userService.deleteUser(request);
+  async deleteUser(id: string) {
+    const user = await this.usersRepository.findOneBy({ id: id });
+    if (!user) {
+      return { user: undefined };
+    }
+    await this.usersRepository.remove(user);
+    return { user };
   }
 }
