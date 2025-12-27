@@ -19,7 +19,7 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./apps/api-gateway/test/jest-e2e.json",
     "proto:gen": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=./libs/common/src/types --ts_proto_opt=nestJs=true ./proto/*.proto",
-    "start:prod": "node dist/apps/api-gateway/main"
+    "start:prod": "node dist/apps/api-gateway/src/main"
   },
   "dependencies": {
     "@apollo/server": "^5.2.0",
