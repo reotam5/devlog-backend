@@ -9,12 +9,12 @@ import {
 } from '@app/common';
 import { Controller } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { UsersService } from './users.service';
+import { UserService } from './user.service';
 
 @Controller()
 @UserServiceControllerMethods()
-export class UsersController implements UserServiceController {
-  constructor(private readonly usersService: UsersService) {}
+export class UserController implements UserServiceController {
+  constructor(private readonly usersService: UserService) {}
 
   createUser(
     request: CreateUserRequest,
