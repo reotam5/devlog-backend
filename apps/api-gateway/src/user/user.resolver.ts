@@ -1,11 +1,19 @@
-import { Auth0Guard, type CreateUserRequest, type DeleteUserRequest, type GetUserRequest, type UpdateUserRequest, type UserServiceClient } from '@app/common';
+import type { CreateUserRequest, DeleteUserRequest, GetUserRequest, UpdateUserRequest, User, UserServiceClient } from '@app/common';
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Auth0Guard, CurrentUser } from '../lib';
 import { UserService } from './user.service';
 
 @Resolver('User')
 export class UserResolver implements UserServiceClient {
   constructor(private readonly userService: UserService) {}
+
+  @Query('me')
+  @UseGuards(Auth0Guard)
+  me(@CurrentUser() user: User) {
+    console.log(user);
+    return { user: user };
+  }
 
   @Mutation('createUser')
   createUser(@Args('request') request: CreateUserRequest) {

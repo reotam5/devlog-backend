@@ -1,7 +1,9 @@
 type User {
-  id: Int!
+  id: String!
   name: String!
   email: String!
+  picture: String
+  username: String
   createdAt: String!
   updatedAt: String!
 }
@@ -23,6 +25,10 @@ input UpdateUserRequest {
 
 input DeleteUserRequest {
   id: Int!
+}
+
+type MeResponse {
+  user: User!
 }
 
 type CreateUserResponse {
@@ -49,4 +55,5 @@ type Mutation {
 
 type Query {
   user(request: GetUserRequest!): GetUserResponse!
+  me: MeResponse!
 }

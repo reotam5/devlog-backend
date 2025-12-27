@@ -16,11 +16,15 @@ export interface User {
   name: string;
   createdAt: string;
   updatedAt: string;
+  picture: string;
+  username: string;
 }
 
 export interface CreateUserRequest {
+  id: string;
   email: string;
   name: string;
+  picture: string;
 }
 
 export interface GetUserRequest {
@@ -31,6 +35,7 @@ export interface UpdateUserRequest {
   id: string;
   email: string;
   name: string;
+  picture: string;
 }
 
 export interface DeleteUserRequest {

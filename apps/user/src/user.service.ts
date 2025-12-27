@@ -1,26 +1,16 @@
-import { CreateUserRequest, DeleteUserRequest, GetUserRequest, UpdateUserRequest, User } from '@app/common';
-import { Injectable, OnModuleInit } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { CreateUserRequest, DeleteUserRequest, GetUserRequest, UpdateUserRequest, User, UserServiceController } from '@app/common';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class UserService implements OnModuleInit {
+export class UserService implements UserServiceController {
   private readonly users: User[] = [];
-  onModuleInit() {
-    for (let i = 1; i <= 5; i++) {
-      this.createUser({
-        email: randomUUID() + '@example.com',
-        name: randomUUID(),
-      });
-    }
-  }
 
   createUser(request: CreateUserRequest) {
     const user: User = {
-      id: (this.users.length + 1).toString(),
       createdAt: Date.now().toString(),
       updatedAt: Date.now().toString(),
-      email: request.email,
-      name: request.name,
+      username: '',
+      ...request,
     };
     this.users.push(user);
     return { user };

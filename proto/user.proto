@@ -8,11 +8,15 @@ message User {
   string name       = 3;
   string created_at = 4;
   string updated_at = 5;
+  string picture    = 6;
+  string username   = 7;
 }
 
 message CreateUserRequest {
-  string email = 1;
-  string name  = 2;
+  string id = 1;
+  string email = 2;
+  string name  = 3;
+  string picture = 4;
 }
 
 message GetUserRequest {
@@ -23,6 +27,7 @@ message UpdateUserRequest {
   string id    = 1;
   string email = 2;
   string name  = 3;
+  string picture = 4;
 }
 
 message DeleteUserRequest {
