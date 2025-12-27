@@ -2,14 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "dist/apps/api-gateway/main.js",
+      "src": "dist/apps/api-gateway/src/main.js",
       "use": "@vercel/node"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "dist/apps/api-gateway/main.js"
+      "dest": "dist/apps/api-gateway/src/main.js"
     }
   ]
 }
