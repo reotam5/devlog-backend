@@ -1,10 +1,4 @@
-import {
-  CreateUserRequest,
-  DeleteUserRequest,
-  GetUserRequest,
-  UpdateUserRequest,
-  User,
-} from '@app/common';
+import { CreateUserRequest, DeleteUserRequest, GetUserRequest, UpdateUserRequest, User } from '@app/common';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 

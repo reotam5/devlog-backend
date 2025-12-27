@@ -5,16 +5,13 @@ import { join } from 'path';
 import { AuthModule } from './auth.module';
 
 async function bootstrap() {
-  const app = await NestFactory.createMicroservice<MicroserviceOptions>(
-    AuthModule,
-    {
-      transport: Transport.GRPC,
-      options: {
-        protoPath: join(__dirname, '../auth.proto'),
-        package: AUTH_PACKAGE_NAME as string,
-      },
+  const app = await NestFactory.createMicroservice<MicroserviceOptions>(AuthModule, {
+    transport: Transport.GRPC,
+    options: {
+      protoPath: join(__dirname, '../auth.proto'),
+      package: AUTH_PACKAGE_NAME as string,
     },
-  );
+  });
 
   await app.listen();
 }
