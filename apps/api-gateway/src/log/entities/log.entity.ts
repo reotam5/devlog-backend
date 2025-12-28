@@ -1,0 +1,30 @@
+import { Field, Int, ObjectType } from '@nestjs/graphql';
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Post } from '../../post/entities/post.entity';
+import { User } from '../../user/entity/user.entity';
+
+@Entity()
+@ObjectType()
+export class Log {
+  @PrimaryGeneratedColumn()
+  @Field(() => Int)
+  id: number;
+
+  @Column()
+  @Field(() => String)
+  content: string;
+
+  @Column()
+  @Field(() => Date)
+  createdAt: Date;
+
+  @Column()
+  @Field(() => Date)
+  updatedAt: Date;
+
+  @ManyToOne(() => User, (user) => user.logs)
+  user: User;
+
+  @ManyToOne(() => Post, (post) => post.logs)
+  post: Post;
+}

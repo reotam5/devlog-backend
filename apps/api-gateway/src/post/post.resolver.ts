@@ -1,0 +1,65 @@
+import { UseGuards } from '@nestjs/common';
+import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
+import { GraphQLError } from 'graphql/error';
+import { User } from '../user/entity/user.entity';
+import { CreatePostInput } from './dto/create-post.input';
+import { UpdatePostInput } from './dto/update-post.input';
+import { Post } from './entities/post.entity';
+import { PostService } from './post.service';
+
+@Resolver(() => Post)
+export class PostResolver {
+  constructor(private readonly postService: PostService) {}
+
+  @Mutation(() => Post)
+  @UseGuards(Auth0Guard)
+  async createPost(@CurrentUser() user: User, @Args('createPostInput') createPostInput: CreatePostInput) {
+    const post = await this.postService.create(user.id, createPostInput);
+    return post;
+  }
+
+  @Query(() => [Post], { name: 'myPosts' })
+  @UseGuards(Auth0Guard)
+  async findMyPosts(@CurrentUser() user: User) {
+    const { posts } = await this.postService.findAllByUser(user.id);
+    return posts;
+  }
+
+  @Query(() => Post, { name: 'post' })
+  async findOne(@Args('id', { type: () => Int }) id: number) {
+    const { post } = await this.postService.findOne(id);
+    if (!post) {
+      throw new GraphQLError('Post not found');
+    }
+    return post;
+  }
+
+  @Mutation(() => Post)
+  @UseGuards(Auth0Guard)
+  async updatePost(@CurrentUser() user: User, @Args('updatePostInput') updatePostInput: UpdatePostInput) {
+    const { post } = await this.postService.findOne(updatePostInput.id);
+    if (!post) {
+      throw new GraphQLError('Post not found');
+    }
+    if (post.user.id !== user.id) {
+      throw new GraphQLError('You are not authorized to update this post');
+    }
+    const { post: newPost } = await this.postService.update(updatePostInput);
+    return newPost;
+  }
+
+  @Mutation(() => Post)
+  @UseGuards(Auth0Guard)
+  async removePost(@CurrentUser() user: User, @Args('id', { type: () => Int }) id: number) {
+    const { post } = await this.postService.findOne(id);
+    if (!post) {
+      throw new GraphQLError('Post not found');
+    }
+    if (post.user.id !== user.id) {
+      throw new GraphQLError('You are not authorized to update this post');
+    }
+    await this.postService.remove(id);
+    return post;
+  }
+}

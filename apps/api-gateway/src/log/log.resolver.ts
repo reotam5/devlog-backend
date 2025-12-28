@@ -1,0 +1,58 @@
+import { UseGuards } from '@nestjs/common';
+import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
+import { User } from '../user/entity/user.entity';
+import { CreateLogInput } from './dto/create-log.input';
+import { FindLogByPostInput } from './dto/find-log-by-post.input';
+import { UpdateLogInput } from './dto/update-log.input';
+import { Log } from './entities/log.entity';
+import { PaginatedLog } from './entities/paginated-log.entity';
+import { LogService } from './log.service';
+
+@Resolver(() => Log)
+export class LogResolver {
+  constructor(private readonly logService: LogService) {}
+
+  @Mutation(() => Log)
+  @UseGuards(Auth0Guard)
+  async createLog(@CurrentUser() user: User, @Args('createLogInput') createLogInput: CreateLogInput) {
+    return await this.logService.create(user.id, createLogInput);
+  }
+
+  @Query(() => PaginatedLog, { name: 'logByPost' })
+  async findByPost(@Args('findLogByPostInput') findLogByPostInput: FindLogByPostInput) {
+    const { logs, totalCount } = await this.logService.findByPost(findLogByPostInput.postId, findLogByPostInput.limit, findLogByPostInput.offset);
+    return { logs, totalCount };
+  }
+
+  @Mutation(() => Log)
+  @UseGuards(Auth0Guard)
+  async updateLog(@CurrentUser() user: User, @Args('updateLogInput') updateLogInput: UpdateLogInput) {
+    const { log } = await this.logService.findOne(updateLogInput.logId);
+    if (!log) {
+      throw new Error('Log not found');
+    }
+    if (log.user.id !== user.id) {
+      throw new Error('You are not authorized to update this log');
+    }
+    const { log: updatedLog } = await this.logService.update(updateLogInput.logId, updateLogInput);
+    return updatedLog;
+  }
+
+  @Mutation(() => Log)
+  @UseGuards(Auth0Guard)
+  async removeLog(@CurrentUser() user: User, @Args('id', { type: () => Int }) id: number) {
+    const { log } = await this.logService.findOne(id);
+    if (!log) {
+      throw new Error('Log not found');
+    }
+    if (log.user.id !== user.id) {
+      throw new Error('You are not authorized to delete this log');
+    }
+    const { log: deletedLog } = await this.logService.remove(id);
+    if (!deletedLog) {
+      throw new Error('Log not found');
+    }
+    return log;
+  }
+}

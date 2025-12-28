@@ -2,8 +2,42 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input CreateLogInput {
+  content: String!
+  postId: Int!
+}
+
+input CreatePostInput {
+  emoji: String!
+  title: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+input FindLogByPostInput {
+  limit: Int
+  offset: Int
+  postId: Int!
+}
+
+type Log {
+  content: String!
+  createdAt: DateTime!
+  id: Int!
+  updatedAt: DateTime!
+}
+
 type Mutation {
+  createLog(createLogInput: CreateLogInput!): Log!
+  createPost(createPostInput: CreatePostInput!): Post!
   deleteUser: User!
+  removeLog(id: Int!): Log!
+  removePost(id: Int!): Post!
+  updateLog(updateLogInput: UpdateLogInput!): Log!
+  updatePost(updatePostInput: UpdatePostInput!): Post!
   updateUser(request: UpdateUserInput!): User!
 }
 
@@ -14,26 +48,52 @@ type OtherUser {
   username: String
 }
 
+type PaginatedLog {
+  logs: [Log!]!
+  totalCount: Int!
+}
+
+type Post {
+  emoji: String!
+  id: Int!
+  title: String!
+}
+
 type Query {
+  logByPost(findLogByPostInput: FindLogByPostInput!): PaginatedLog!
   me: User!
+  myPosts: [Post!]!
+  post(id: Int!): Post!
   user(id: String!): OtherUser
+}
+
+input UpdateLogInput {
+  content: String
+  logId: Int!
+  postId: Int
+}
+
+input UpdatePostInput {
+  emoji: String
+  id: Int!
+  title: String
 }
 
 input UpdateUserInput {
   """Email Address"""
-  email: String!
+  email: String
 
   """User ID"""
-  id: String!
+  id: String
 
   """User Name"""
-  name: String!
+  name: String
 
   """Profile Picture URL"""
   picture: String
 
   """Username"""
-  username: String!
+  username: String
 }
 
 type User {

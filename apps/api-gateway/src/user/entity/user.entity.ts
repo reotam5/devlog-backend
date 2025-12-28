@@ -1,5 +1,7 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryColumn } from 'typeorm';
+import { Log } from '../../log/entities/log.entity';
+import { Post } from '../../post/entities/post.entity';
 
 @Entity()
 @ObjectType()
@@ -31,4 +33,10 @@ export class User {
   @Column()
   @Field(() => String)
   updatedAt: string;
+
+  @OneToMany(() => Post, (post) => post.user, { cascade: true })
+  posts: Post[];
+
+  @OneToMany(() => Log, (log) => log.user, { cascade: true })
+  logs: Log[];
 }

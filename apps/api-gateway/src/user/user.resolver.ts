@@ -39,8 +39,12 @@ export class UserResolver {
   @Mutation(() => User, { name: 'deleteUser' })
   @UseGuards(Auth0Guard)
   async deleteUser(@CurrentUser() currentUser: User) {
-    const { user } = await this.userService.deleteUser(currentUser.id);
+    const { user } = await this.userService.getUser(currentUser.id);
     if (!user) {
+      throw new GraphQLError('User not found');
+    }
+    const { user: deleteduser } = await this.userService.deleteUser(currentUser.id);
+    if (!deleteduser) {
       throw new GraphQLError('User not found');
     }
     return user;

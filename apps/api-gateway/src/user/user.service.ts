@@ -33,7 +33,7 @@ export class UserService {
     if (!user) {
       return { user: undefined };
     }
-    await this.usersRepository.remove(user);
-    return { user };
+    const deletedUser = await this.usersRepository.remove(user);
+    return { user: deletedUser };
   }
 }

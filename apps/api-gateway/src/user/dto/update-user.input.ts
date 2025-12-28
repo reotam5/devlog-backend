@@ -1,19 +1,8 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, PartialType } from '@nestjs/graphql';
+import { CreateUserInput } from './create-user.input';
 
 @InputType()
-export class UpdateUserInput {
-  @Field(() => String, { description: 'User ID' })
-  id: string;
-
-  @Field(() => String, { description: 'Username' })
+export class UpdateUserInput extends PartialType(CreateUserInput) {
+  @Field(() => String, { description: 'Username', nullable: true })
   username: string;
-
-  @Field(() => String, { description: 'Email Address' })
-  email: string;
-
-  @Field(() => String, { description: 'User Name' })
-  name: string;
-
-  @Field(() => String, { description: 'Profile Picture URL', nullable: true })
-  picture: string;
 }
