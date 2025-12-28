@@ -1,8 +1,10 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Int, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
 import { GraphQLError } from 'graphql/error';
+import { OtherUser } from '../user/entity/other-user.entity';
 import { User } from '../user/entity/user.entity';
+import { UserService } from '../user/user.service';
 import { CreatePostInput } from './dto/create-post.input';
 import { UpdatePostInput } from './dto/update-post.input';
 import { Post } from './entities/post.entity';
@@ -10,7 +12,23 @@ import { PostService } from './post.service';
 
 @Resolver(() => Post)
 export class PostResolver {
-  constructor(private readonly postService: PostService) {}
+  constructor(
+    private readonly postService: PostService,
+    private readonly userService: UserService,
+  ) {}
+
+  @ResolveField(() => OtherUser, { nullable: true })
+  async user(@Parent() post: Post): Promise<User | null> {
+    const { post: fetchedPost } = await this.postService.findOne(post.id);
+    if (!fetchedPost) {
+      return null;
+    }
+    const { user } = await this.userService.getUser(fetchedPost.user.id);
+    if (!user) {
+      return null;
+    }
+    return user;
+  }
 
   @Mutation(() => Post)
   @UseGuards(Auth0Guard)

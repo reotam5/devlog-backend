@@ -36,7 +36,7 @@ export class CommentService {
       where: { log: { id: logId } },
       ...(limit ? { take: limit } : {}),
       ...(offset ? { skip: offset } : {}),
-      order: { createdAt: 'DESC' },
+      order: { createdAt: 'ASC' },
     });
     return { comments, totalCount };
   }

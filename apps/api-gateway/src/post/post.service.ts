@@ -16,6 +16,8 @@ export class PostService {
     const post = await this.postsRepository.save({
       title: createPostInput.title,
       emoji: createPostInput.emoji,
+      createdAt: new Date(),
+      updatedAt: new Date(),
       user: { id: userId },
     });
     return post;
@@ -41,11 +43,17 @@ export class PostService {
     if (!post) {
       return { post: undefined };
     }
-    const updatedPost = Object.assign(post, {
-      ...updatePostInput,
-      updatedAt: Date.now().toString(),
-    });
-    return { post: await this.postsRepository.save(updatedPost) };
+    await this.postsRepository.update(
+      {
+        id: updatePostInput.id,
+      },
+      {
+        emoji: updatePostInput.emoji ?? post.emoji,
+        title: updatePostInput.title ?? post.title,
+        updatedAt: new Date(),
+      },
+    );
+    return { post: await this.postsRepository.findOneBy({ id: updatePostInput.id }) };
   }
 
   async remove(id: number) {

@@ -18,6 +18,14 @@ export class Post {
   @Field(() => String)
   emoji: string;
 
+  @Column()
+  @Field(() => Date)
+  createdAt: Date;
+
+  @Column()
+  @Field(() => Date)
+  updatedAt: Date;
+
   @ManyToOne(() => User, (user) => user.posts)
   user: User;
 

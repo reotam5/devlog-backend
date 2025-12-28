@@ -1,7 +1,9 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Int, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
+import { OtherUser } from '../user/entity/other-user.entity';
 import { User } from '../user/entity/user.entity';
+import { UserService } from '../user/user.service';
 import { CommentService } from './comment.service';
 import { CreateCommentInput } from './dto/create-comment.input';
 import { FindCommentByLogInput } from './dto/find-comment-by-log.input';
@@ -11,7 +13,23 @@ import { PaginatedComment } from './entities/paginated-comment.entity';
 
 @Resolver(() => Comment)
 export class CommentResolver {
-  constructor(private readonly commentService: CommentService) {}
+  constructor(
+    private readonly commentService: CommentService,
+    private readonly userService: UserService,
+  ) {}
+
+  @ResolveField(() => OtherUser, { nullable: true })
+  async user(@Parent() comment: Comment): Promise<User | null> {
+    const { comment: fetchedComment } = await this.commentService.findOne(comment.id);
+    if (!fetchedComment) {
+      return null;
+    }
+    const { user } = await this.userService.getUser(fetchedComment.user.id);
+    if (!user) {
+      return null;
+    }
+    return user;
+  }
 
   @Mutation(() => Comment)
   @UseGuards(Auth0Guard)

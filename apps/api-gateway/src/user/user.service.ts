@@ -21,11 +21,17 @@ export class UserService {
     if (!user) {
       return { user: undefined };
     }
-    const updatedUser = Object.assign(user, {
-      ...request,
-      updatedAt: Date.now().toString(),
-    });
-    return { user: await this.usersRepository.save(updatedUser) };
+    await this.usersRepository.update(
+      {
+        id: request.id,
+      },
+      {
+        name: request.name ?? user.name,
+        picture: request.picture ?? user.picture,
+        bio: request.bio ?? user.bio,
+      },
+    );
+    return { user: await this.usersRepository.findOneBy({ id: request.id }) };
   }
 
   async deleteUser(id: string) {

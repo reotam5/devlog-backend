@@ -13,4 +13,7 @@ export class OtherUser {
 
   @Field(() => String)
   picture: string;
+
+  @Field(() => String, { nullable: true })
+  bio: string;
 }

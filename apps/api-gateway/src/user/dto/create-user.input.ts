@@ -13,4 +13,7 @@ export class CreateUserInput {
 
   @Field(() => String, { description: 'Profile Picture URL', nullable: true })
   picture: string;
+
+  @Field(() => String, { description: 'Bio', nullable: true })
+  bio?: string;
 }

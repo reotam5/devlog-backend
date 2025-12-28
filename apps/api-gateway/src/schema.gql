@@ -7,6 +7,7 @@ type Comment {
   createdAt: DateTime!
   id: Int!
   updatedAt: DateTime!
+  user: OtherUser
 }
 
 input CreateCommentInput {
@@ -47,6 +48,7 @@ type Log {
   createdAt: DateTime!
   id: Int!
   updatedAt: DateTime!
+  user: OtherUser
 }
 
 type Mutation {
@@ -64,6 +66,7 @@ type Mutation {
 }
 
 type OtherUser {
+  bio: String
   id: String!
   name: String!
   picture: String!
@@ -81,9 +84,12 @@ type PaginatedLog {
 }
 
 type Post {
+  createdAt: DateTime!
   emoji: String!
   id: Int!
   title: String!
+  updatedAt: DateTime!
+  user: OtherUser
 }
 
 type Query {
@@ -112,6 +118,9 @@ input UpdatePostInput {
 }
 
 input UpdateUserInput {
+  """Bio"""
+  bio: String
+
   """Email Address"""
   email: String
 
@@ -129,6 +138,7 @@ input UpdateUserInput {
 }
 
 type User {
+  bio: String
   createdAt: String!
   email: String!
   id: String!

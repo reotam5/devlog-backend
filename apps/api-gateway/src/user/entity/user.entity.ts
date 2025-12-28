@@ -26,6 +26,10 @@ export class User {
   @Field(() => String)
   picture: string;
 
+  @Column({ nullable: true })
+  @Field(() => String, { nullable: true })
+  bio: string;
+
   @Column()
   @Field(() => String)
   createdAt: string;
