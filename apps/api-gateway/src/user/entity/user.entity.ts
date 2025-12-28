@@ -39,4 +39,7 @@ export class User {
 
   @OneToMany(() => Log, (log) => log.user, { cascade: true })
   logs: Log[];
+
+  @OneToMany(() => Log, (log) => log.user, { cascade: true })
+  comments: Log[];
 }

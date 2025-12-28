@@ -35,7 +35,7 @@ export class LogResolver {
     if (log.user.id !== user.id) {
       throw new Error('You are not authorized to update this log');
     }
-    const { log: updatedLog } = await this.logService.update(updateLogInput.logId, updateLogInput);
+    const { log: updatedLog } = await this.logService.update(updateLogInput);
     return updatedLog;
   }
 

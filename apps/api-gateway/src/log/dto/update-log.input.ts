@@ -1,8 +1,10 @@
-import { Field, InputType, Int, PartialType } from '@nestjs/graphql';
-import { CreateLogInput } from './create-log.input';
+import { Field, InputType, Int } from '@nestjs/graphql';
 
 @InputType()
-export class UpdateLogInput extends PartialType(CreateLogInput) {
+export class UpdateLogInput {
   @Field(() => Int)
   logId: number;
+
+  @Field(() => String)
+  content: string;
 }
