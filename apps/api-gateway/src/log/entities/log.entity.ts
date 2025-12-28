@@ -23,6 +23,9 @@ export class Log {
   @Field(() => Date)
   updatedAt: Date;
 
+  @Field(() => Int)
+  commentCount?: number;
+
   @ManyToOne(() => User, (user) => user.logs)
   user: User;
 

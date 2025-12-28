@@ -42,6 +42,7 @@ input FindLogByPostInput {
 }
 
 type Log {
+  commentCount: Int!
   content: String!
   createdAt: DateTime!
   id: Int!

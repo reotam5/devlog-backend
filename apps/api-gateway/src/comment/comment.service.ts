@@ -41,6 +41,13 @@ export class CommentService {
     return { comments, totalCount };
   }
 
+  async countByLog(logId: number): Promise<number> {
+    const count = await this.commentsRepository.count({
+      where: { log: { id: logId } },
+    });
+    return count;
+  }
+
   async update(updateCommentInput: UpdateCommentInput) {
     const comment = await this.commentsRepository.findOneBy({ id: updateCommentInput.commentId });
     if (!comment) {
