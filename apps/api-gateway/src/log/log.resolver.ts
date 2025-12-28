@@ -1,6 +1,7 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Int, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
+import { CommentService } from '../comment/comment.service';
 import { User } from '../user/entity/user.entity';
 import { CreateLogInput } from './dto/create-log.input';
 import { FindLogByPostInput } from './dto/find-log-by-post.input';
@@ -11,7 +12,10 @@ import { LogService } from './log.service';
 
 @Resolver(() => Log)
 export class LogResolver {
-  constructor(private readonly logService: LogService) {}
+  constructor(
+    private readonly logService: LogService,
+    private readonly commentService: CommentService,
+  ) {}
 
   @Mutation(() => Log)
   @UseGuards(Auth0Guard)
@@ -23,6 +27,11 @@ export class LogResolver {
   async findByPost(@Args('findLogByPostInput') findLogByPostInput: FindLogByPostInput) {
     const { logs, totalCount } = await this.logService.findByPost(findLogByPostInput.postId, findLogByPostInput.limit, findLogByPostInput.offset);
     return { logs, totalCount };
+  }
+
+  @ResolveField(() => Int)
+  async commentCount(@Parent() log: Log): Promise<number> {
+    return this.commentService.countByLog(log.id);
   }
 
   @Mutation(() => Log)
