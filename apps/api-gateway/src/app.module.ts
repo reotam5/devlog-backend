@@ -6,6 +6,8 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'path';
 import { AuthModule } from './auth/auth.module';
+import { CommentModule } from './comment/comment.module';
+import { Comment } from './comment/entities/comment.entity';
 import { Log } from './log/entities/log.entity';
 import { LogModule } from './log/log.module';
 import { Post } from './post/entities/post.entity';
@@ -25,7 +27,7 @@ import { UserModule } from './user/user.module';
       username: process.env.DATABASE_USERNAME,
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_NAME,
-      entities: [User, Post, Log],
+      entities: [User, Post, Log, Comment],
       synchronize: true,
       ssl: true,
     }),
@@ -40,6 +42,7 @@ import { UserModule } from './user/user.module';
     AuthModule,
     PostModule,
     LogModule,
+    CommentModule,
   ],
   controllers: [],
   providers: [],

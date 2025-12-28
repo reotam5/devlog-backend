@@ -41,16 +41,25 @@ export class LogService {
     return { logs, totalCount };
   }
 
-  async update(logId: number, updateLogInput: UpdateLogInput) {
-    const log = await this.logsRepository.findOneBy({ id: logId });
+  async update(updateLogInput: UpdateLogInput) {
+    const log = await this.logsRepository.findOneBy({ id: updateLogInput.logId });
     if (!log) {
       return { log: undefined };
     }
-    const updatedLog = Object.assign(log, {
-      ...updateLogInput,
-      updatedAt: new Date(),
-    });
-    return { log: await this.logsRepository.save(updatedLog) };
+
+    await this.logsRepository.update(
+      {
+        id: updateLogInput.logId,
+      },
+      {
+        content: updateLogInput.content ?? log.content,
+        updatedAt: new Date(),
+      },
+    );
+
+    return {
+      log: await this.logsRepository.findOneBy({ id: updateLogInput.logId }),
+    };
   }
 
   async remove(logId: number) {

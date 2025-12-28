@@ -1,5 +1,6 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Comment } from '../../comment/entities/comment.entity';
 import { Post } from '../../post/entities/post.entity';
 import { User } from '../../user/entity/user.entity';
 
@@ -27,4 +28,7 @@ export class Log {
 
   @ManyToOne(() => Post, (post) => post.logs)
   post: Post;
+
+  @OneToMany(() => Comment, (comment) => comment.log, { cascade: true })
+  comments: Comment[];
 }
