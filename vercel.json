@@ -1,8 +1,0 @@
-{
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "apps/api-gateway/main.js"
-    }
-  ]
-}
