@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "apps/api-gateway/src/main.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["apps/**/*", "libs/**/*"]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "apps/api-gateway/src/main.ts"
+    }
+  ]
+}
