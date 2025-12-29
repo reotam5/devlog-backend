@@ -58,6 +58,12 @@ export class PostResolver {
     return post;
   }
 
+  @Query(() => [Post], { name: 'posts' })
+  async findAll() {
+    const { posts } = await this.postService.findAll();
+    return posts;
+  }
+
   @Query(() => [Post], { name: 'postByUser' })
   async findPostsByUser(@Args('userId') userId: string) {
     const { posts } = await this.postService.findAllByUser(userId);

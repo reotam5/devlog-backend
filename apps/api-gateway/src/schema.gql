@@ -103,6 +103,7 @@ type Query {
   me: User!
   post(id: Int!): Post!
   postByUser(userId: String!): [Post!]!
+  posts: [Post!]!
   user(id: String!): OtherUser
 }
 

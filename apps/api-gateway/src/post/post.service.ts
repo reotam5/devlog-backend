@@ -23,6 +23,13 @@ export class PostService {
     return post;
   }
 
+  async findAll() {
+    const posts = await this.postsRepository.find({
+      order: { createdAt: 'DESC' },
+    });
+    return { posts };
+  }
+
   async findAllByUser(userId: string) {
     const posts = await this.postsRepository.find({
       where: { user: { id: userId } },

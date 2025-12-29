@@ -1,9 +1,8 @@
 {
-  "version": 2,
-  "routes": [
+  "rewrites": [
     {
-      "src": "/(.*)",
-      "dest": "dist/apps/api-gateway/main.js"
+      "source": "/(.*)",
+      "destination": "apps/api-gateway/main.js"
     }
   ]
 }
