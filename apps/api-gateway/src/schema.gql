@@ -47,6 +47,8 @@ type Log {
   content: String!
   createdAt: DateTime!
   id: Int!
+  isLikedByCurrentUser: Boolean!
+  likeCount: Int!
   updatedAt: DateTime!
   user: OtherUser
 }
@@ -59,6 +61,7 @@ type Mutation {
   removeComment(id: Int!): Comment!
   removeLog(id: Int!): Log!
   removePost(id: Int!): Post!
+  toggleLikeLog(logId: Int!): Log!
   updateComment(updateCommentInput: UpdateCommentInput!): Comment!
   updateLog(updateLogInput: UpdateLogInput!): Log!
   updatePost(updatePostInput: UpdatePostInput!): Post!
@@ -87,6 +90,8 @@ type Post {
   createdAt: DateTime!
   emoji: String!
   id: Int!
+  likeCount: Int!
+  logAndCommentCount: Int!
   title: String!
   updatedAt: DateTime!
   user: OtherUser
@@ -96,8 +101,8 @@ type Query {
   commentByLog(findCommentByLogInput: FindCommentByLogInput!): PaginatedComment!
   logByPost(findLogByPostInput: FindLogByPostInput!): PaginatedLog!
   me: User!
-  myPosts: [Post!]!
   post(id: Int!): Post!
+  postByUser(userId: String!): [Post!]!
   user(id: String!): OtherUser
 }
 

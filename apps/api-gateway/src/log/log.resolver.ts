@@ -1,6 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Int, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
-import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
+import { Auth0Guard, CurrentUser, OptionalAuthGuard } from 'apps/api-gateway/lib';
+import { GraphQLError } from 'graphql/error';
 import { CommentService } from '../comment/comment.service';
 import { OtherUser } from '../user/entity/other-user.entity';
 import { User } from '../user/entity/user.entity';
@@ -33,6 +34,33 @@ export class LogResolver {
     return user;
   }
 
+  @ResolveField(() => Int)
+  async commentCount(@Parent() log: Log): Promise<number> {
+    return this.commentService.countByLog(log.id);
+  }
+
+  @ResolveField(() => Boolean)
+  async isLikedByCurrentUser(@Parent() log: Log, @CurrentUser() user: User): Promise<boolean> {
+    const currentUser = user;
+    if (!currentUser) {
+      return false;
+    }
+    const { log: fetchedLog } = await this.logService.findOne(log.id);
+    if (!fetchedLog) {
+      return false;
+    }
+    return fetchedLog.likedBy.some((user) => user.id === currentUser.id);
+  }
+
+  @ResolveField(() => Int)
+  async likeCount(@Parent() log: Log): Promise<number> {
+    const { log: fetchedLog } = await this.logService.findOne(log.id);
+    if (!fetchedLog) {
+      return 0;
+    }
+    return fetchedLog.likedBy.length;
+  }
+
   @Mutation(() => Log)
   @UseGuards(Auth0Guard)
   async createLog(@CurrentUser() user: User, @Args('createLogInput') createLogInput: CreateLogInput) {
@@ -40,14 +68,10 @@ export class LogResolver {
   }
 
   @Query(() => PaginatedLog, { name: 'logByPost' })
+  @UseGuards(OptionalAuthGuard)
   async findByPost(@Args('findLogByPostInput') findLogByPostInput: FindLogByPostInput) {
     const { logs, totalCount } = await this.logService.findByPost(findLogByPostInput.postId, findLogByPostInput.limit, findLogByPostInput.offset);
     return { logs, totalCount };
-  }
-
-  @ResolveField(() => Int)
-  async commentCount(@Parent() log: Log): Promise<number> {
-    return this.commentService.countByLog(log.id);
   }
 
   @Mutation(() => Log)
@@ -79,5 +103,16 @@ export class LogResolver {
       throw new Error('Log not found');
     }
     return log;
+  }
+
+  @Mutation(() => Log)
+  @UseGuards(Auth0Guard)
+  async toggleLikeLog(@CurrentUser() user: User, @Args('logId', { type: () => Int }) logId: number) {
+    const { log } = await this.logService.findOne(logId);
+    if (!log) {
+      throw new GraphQLError('Log not found');
+    }
+    const updatedLog = await this.logService.toggleLike(logId, user.id);
+    return updatedLog.log;
   }
 }

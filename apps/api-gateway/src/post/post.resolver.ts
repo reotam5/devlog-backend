@@ -2,6 +2,8 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Int, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
 import { GraphQLError } from 'graphql/error';
+import { CommentService } from '../comment/comment.service';
+import { LogService } from '../log/log.service';
 import { OtherUser } from '../user/entity/other-user.entity';
 import { User } from '../user/entity/user.entity';
 import { UserService } from '../user/user.service';
@@ -15,6 +17,8 @@ export class PostResolver {
   constructor(
     private readonly postService: PostService,
     private readonly userService: UserService,
+    private readonly commentService: CommentService,
+    private readonly logService: LogService,
   ) {}
 
   @ResolveField(() => OtherUser, { nullable: true })
@@ -30,6 +34,23 @@ export class PostResolver {
     return user;
   }
 
+  @ResolveField(() => Int)
+  async likeCount(@Parent() post: Post): Promise<number> {
+    const { logs } = await this.logService.findByPost(post.id);
+    return logs.reduce((acc, log) => acc + log.likedBy.length, 0);
+  }
+
+  @ResolveField(() => Int)
+  async logAndCommentCount(@Parent() post: Post): Promise<number> {
+    const { logs } = await this.logService.findByPost(post.id);
+    const counts = await Promise.all(
+      logs.map(async (log) => {
+        return await this.commentService.countByLog(log.id);
+      }),
+    );
+    return counts.reduce((a, b) => a + b, 0) + logs.length;
+  }
+
   @Mutation(() => Post)
   @UseGuards(Auth0Guard)
   async createPost(@CurrentUser() user: User, @Args('createPostInput') createPostInput: CreatePostInput) {
@@ -37,10 +58,9 @@ export class PostResolver {
     return post;
   }
 
-  @Query(() => [Post], { name: 'myPosts' })
-  @UseGuards(Auth0Guard)
-  async findMyPosts(@CurrentUser() user: User) {
-    const { posts } = await this.postService.findAllByUser(user.id);
+  @Query(() => [Post], { name: 'postByUser' })
+  async findPostsByUser(@Args('userId') userId: string) {
+    const { posts } = await this.postService.findAllByUser(userId);
     return posts;
   }
 

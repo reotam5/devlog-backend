@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { User } from '../user/entity/user.entity';
 import { CreateLogInput } from './dto/create-log.input';
 import { UpdateLogInput } from './dto/update-log.input';
 import { Log } from './entities/log.entity';
@@ -26,7 +27,7 @@ export class LogService {
   async findOne(id: number) {
     const log = await this.logsRepository.findOne({
       where: { id: id },
-      relations: ['user', 'post'],
+      relations: ['user', 'post', 'likedBy'],
     });
     return { log };
   }
@@ -37,6 +38,7 @@ export class LogService {
       ...(limit ? { take: limit } : {}),
       ...(offset ? { skip: offset } : {}),
       order: { createdAt: 'ASC' },
+      relations: ['likedBy'],
     });
     return { logs, totalCount };
   }
@@ -69,5 +71,23 @@ export class LogService {
     }
     const deletedLog = await this.logsRepository.remove(log);
     return { log: deletedLog };
+  }
+
+  async toggleLike(logId: number, userId: string) {
+    const log = await this.logsRepository.findOne({
+      where: { id: logId },
+      relations: ['likedBy'],
+    });
+    if (!log) {
+      return { post: undefined };
+    }
+    const likedIndex = log.likedBy.findIndex((user) => user.id === userId);
+    if (likedIndex >= 0) {
+      log.likedBy.splice(likedIndex, 1);
+    } else {
+      log.likedBy.push({ id: userId } as User);
+    }
+    await this.logsRepository.save(log);
+    return { log };
   }
 }
