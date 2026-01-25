@@ -10,6 +10,7 @@ import { Comment } from './comment/entities/comment.entity';
 import { Log } from './log/entities/log.entity';
 import { LogModule } from './log/log.module';
 import { Post } from './post/entities/post.entity';
+import { Tag } from './post/entities/tag.entity';
 import { PostModule } from './post/post.module';
 import { User } from './user/entity/user.entity';
 import { UserModule } from './user/user.module';
@@ -26,7 +27,7 @@ import { UserModule } from './user/user.module';
       username: process.env.DATABASE_USERNAME,
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_NAME,
-      entities: [User, Post, Log, Comment],
+      entities: [User, Post, Log, Comment, Tag],
       synchronize: true,
       ssl: true,
     }),
@@ -46,4 +47,4 @@ import { UserModule } from './user/user.module';
   controllers: [],
   providers: [],
 })
-export class AppModule {}
+export class AppModule { }

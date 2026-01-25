@@ -10,6 +10,7 @@ import { UserService } from '../user/user.service';
 import { CreatePostInput } from './dto/create-post.input';
 import { UpdatePostInput } from './dto/update-post.input';
 import { Post } from './entities/post.entity';
+import { Tag } from './entities/tag.entity';
 import { PostService } from './post.service';
 
 @Resolver(() => Post)
@@ -19,7 +20,7 @@ export class PostResolver {
     private readonly userService: UserService,
     private readonly commentService: CommentService,
     private readonly logService: LogService,
-  ) {}
+  ) { }
 
   @ResolveField(() => OtherUser, { nullable: true })
   async user(@Parent() post: Post): Promise<User | null> {
@@ -77,6 +78,11 @@ export class PostResolver {
       throw new GraphQLError('Post not found');
     }
     return post;
+  }
+
+  @Query(() => [Tag], { name: 'tags' })
+  async getTags() {
+    return this.postService.getTags();
   }
 
   @Mutation(() => Post)

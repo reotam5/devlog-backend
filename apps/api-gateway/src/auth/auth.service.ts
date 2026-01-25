@@ -9,7 +9,7 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
-  ) {}
+  ) { }
 
   getUser(id: string) {
     return this.usersRepository.findOneBy({ id });

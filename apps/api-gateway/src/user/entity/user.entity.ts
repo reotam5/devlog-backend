@@ -22,13 +22,41 @@ export class User {
   @Field(() => String)
   name: string;
 
-  @Column()
-  @Field(() => String)
+  @Column({ type: 'text', nullable: true })
+  @Field(() => String, { nullable: true })
   picture: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, default: 50 })
+  @Field(() => Number, { nullable: true })
+  avatarPosition: number;
+
+  @Column({ nullable: true, default: 50 })
+  @Field(() => Number, { description: 'Avatar Position X (0-100)', nullable: true })
+  avatarPositionX?: number;
+
+  @Column({ type: 'float', nullable: true, default: 1.0 })
+  @Field(() => Number, { description: 'Avatar Scale', nullable: true })
+  avatarScale?: number;
+
+  @Column({ type: 'text', nullable: true })
   @Field(() => String, { nullable: true })
-  bio: string;
+  banner: string;
+
+  @Column({ nullable: true, default: 50 })
+  @Field(() => Number, { nullable: true })
+  bannerPosition: number;
+
+  @Column({ nullable: true, default: 50 })
+  @Field(() => Number, { description: 'Banner Position X (0-100)', nullable: true })
+  bannerPositionX?: number;
+
+  @Column({ type: 'float', nullable: true, default: 1.0 })
+  @Field(() => Number, { description: 'Banner Scale', nullable: true })
+  bannerScale?: number;
+
+  @Column({ nullable: true })
+  @Field(() => String, { description: 'Bio', nullable: true })
+  bio?: string;
 
   @Column()
   @Field(() => String)

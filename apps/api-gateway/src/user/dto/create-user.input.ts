@@ -16,4 +16,7 @@ export class CreateUserInput {
 
   @Field(() => String, { description: 'Bio', nullable: true })
   bio?: string;
+
+  @Field(() => Number, { description: 'Banner Scale', nullable: true })
+  bannerScale?: number;
 }

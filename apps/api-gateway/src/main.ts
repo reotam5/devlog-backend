@@ -27,6 +27,10 @@ async function createApp() {
 async function bootstrap() {
   const nestApp = await NestFactory.create(AppModule);
 
+  // Increase body size limit for base64 images
+  nestApp.use(express.json({ limit: '50mb' }));
+  nestApp.use(express.urlencoded({ limit: '50mb', extended: true }));
+
   nestApp.enableCors({
     origin: [process.env.FRONTEND_URL],
     credentials: true,
