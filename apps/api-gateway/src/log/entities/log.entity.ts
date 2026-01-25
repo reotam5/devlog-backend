@@ -26,7 +26,7 @@ export class Log {
   @Field(() => Int)
   commentCount?: number;
 
-  @ManyToOne(() => User, (user) => user.logs)
+  @ManyToOne(() => User, (user) => user.logs, { onDelete: 'CASCADE' })
   user: User;
 
   @ManyToOne(() => Post, (post) => post.logs)

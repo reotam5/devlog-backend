@@ -12,8 +12,10 @@ import { LogModule } from './log/log.module';
 import { Post } from './post/entities/post.entity';
 import { Tag } from './post/entities/tag.entity';
 import { PostModule } from './post/post.module';
+import { UserFollow } from './user/entity/user-follow.entity';
 import { User } from './user/entity/user.entity';
 import { UserModule } from './user/user.module';
+import { LinkPreviewModule } from './link-preview/link-preview.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -27,7 +29,7 @@ import { UserModule } from './user/user.module';
       username: process.env.DATABASE_USERNAME,
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_NAME,
-      entities: [User, Post, Log, Comment, Tag],
+      entities: [User, Post, Log, Comment, Tag, UserFollow],
       synchronize: true,
       ssl: true,
     }),
@@ -43,6 +45,7 @@ import { UserModule } from './user/user.module';
     PostModule,
     LogModule,
     CommentModule,
+    LinkPreviewModule,
   ],
   controllers: [],
   providers: [],

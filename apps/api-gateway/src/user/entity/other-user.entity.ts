@@ -37,4 +37,13 @@ export class OtherUser {
 
   @Field(() => Number, { nullable: true })
   avatarScale: number;
+
+  @Field(() => Number)
+  followerCount: number;
+
+  @Field(() => Number)
+  followingCount: number;
+
+  @Field(() => Boolean)
+  isFollowing: boolean;
 }

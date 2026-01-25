@@ -25,13 +25,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(req: Request, payload: { sub: string; [key: string]: any }) {
+  async validate(req: Request, payload: { sub: string;[key: string]: any }) {
+    console.log('Validating user with sub:', payload?.sub);
     if (!payload) {
+      console.error('No payload in JWT');
       throw new UnauthorizedException('Invalid token');
     }
 
     let localUser = await this.authService.getUser(payload.sub);
     if (!localUser) {
+      console.log('Local user not found, creating one for sub:', payload.sub);
       const token = req.headers.authorization?.split(' ')[1];
       const res = await fetch(`https://${process.env.AUTH0_DOMAIN}/userinfo`, { headers: { Authorization: `Bearer ${token}` } });
       const userInfo = (await res.json()) as {

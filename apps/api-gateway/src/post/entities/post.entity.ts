@@ -31,7 +31,7 @@ export class Post {
   @Field(() => Int)
   viewCount: number;
 
-  @ManyToOne(() => User, (user) => user.posts)
+  @ManyToOne(() => User, (user) => user.posts, { onDelete: 'CASCADE' })
   user: User;
 
   @OneToMany(() => Log, (log) => log.post, { cascade: true })

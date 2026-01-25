@@ -1,5 +1,5 @@
 import { Field, InputType, PartialType } from '@nestjs/graphql';
-import { CreateUserInput } from './create-user.input';
+import { CreateUserInput, UserSettingsInput } from './create-user.input';
 
 @InputType()
 export class UpdateUserInput extends PartialType(CreateUserInput) {
@@ -26,4 +26,7 @@ export class UpdateUserInput extends PartialType(CreateUserInput) {
 
   @Field(() => Number, { description: 'Banner Scale', nullable: true })
   bannerScale?: number;
+
+  @Field(() => UserSettingsInput, { nullable: true })
+  settings?: UserSettingsInput;
 }

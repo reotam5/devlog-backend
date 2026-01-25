@@ -24,7 +24,7 @@ export class PostService implements OnModuleInit {
       { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
       { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg' },
       { name: 'GraphQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/graphql/graphql-plain.svg' },
-      { name: 'NestJS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nestjs/nestjs-plain.svg' },
+      { name: 'NestJS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg' },
       { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
       { name: 'Go', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg' },
       { name: 'Rust', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rust/rust-original.svg' },
@@ -159,12 +159,28 @@ export class PostService implements OnModuleInit {
     return { posts, totalCount };
   }
 
-  async findAllByUser(userId: string) {
-    const posts = await this.postsRepository.find({
+  async findAllByUser(userId: string, limit: number = 5, offset: number = 0) {
+    const [posts, totalCount] = await this.postsRepository.findAndCount({
       where: { user: { id: userId } },
+      order: { createdAt: 'DESC' },
       relations: ['user', 'tags'],
+      take: limit,
+      skip: offset,
     });
-    return { posts };
+    return { posts, totalCount };
+  }
+
+  async findFollowingPosts(userId: string, limit: number = 5, offset: number = 0) {
+    const [posts, totalCount] = await this.postsRepository.createQueryBuilder('post')
+      .leftJoinAndSelect('post.user', 'user')
+      .leftJoinAndSelect('post.tags', 'tags')
+      .innerJoin('user.followers', 'follow', 'follow.followerId = :userId', { userId })
+      .orderBy('post.createdAt', 'DESC')
+      .take(limit)
+      .skip(offset)
+      .getManyAndCount();
+
+    return { posts, totalCount };
   }
 
   async findOne(id: number) {

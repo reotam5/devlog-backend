@@ -22,7 +22,7 @@ export class Comment {
   @Field(() => Date)
   updatedAt: Date;
 
-  @ManyToOne(() => User, (user) => user.comments)
+  @ManyToOne(() => User, (user) => user.comments, { onDelete: 'CASCADE' })
   user: User;
 
   @ManyToOne(() => Log, (log) => log.comments)

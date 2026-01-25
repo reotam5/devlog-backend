@@ -1,6 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Int, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
-import { Auth0Guard, CurrentUser } from 'apps/api-gateway/lib';
+import { Auth0Guard, CurrentUser, OptionalAuthGuard } from '../../lib';
 import { GraphQLError } from 'graphql/error';
 import { CommentService } from '../comment/comment.service';
 import { LogService } from '../log/log.service';
@@ -62,23 +62,40 @@ export class PostResolver {
   }
 
   @Query(() => [Post], { name: 'posts' })
+  @UseGuards(OptionalAuthGuard)
   async findAll() {
     const { posts } = await this.postService.findAll();
     return posts;
   }
 
-  @Query(() => [Post], { name: 'postByUser' })
-  async findPostsByUser(@Args('userId') userId: string) {
-    const { posts } = await this.postService.findAllByUser(userId);
-    return posts;
+  @Query(() => PaginatedPosts, { name: 'postByUser' })
+  @UseGuards(OptionalAuthGuard)
+  async findPostsByUser(
+    @Args('userId') userId: string,
+    @Args('limit', { type: () => Int, nullable: true, defaultValue: 5 }) limit: number,
+    @Args('offset', { type: () => Int, nullable: true, defaultValue: 0 }) offset: number,
+  ) {
+    return this.postService.findAllByUser(userId, limit, offset);
+  }
+
+  @Query(() => PaginatedPosts, { name: 'followingPosts' })
+  @UseGuards(Auth0Guard)
+  async followingPosts(
+    @CurrentUser() user: User,
+    @Args('limit', { type: () => Int, nullable: true, defaultValue: 5 }) limit: number,
+    @Args('offset', { type: () => Int, nullable: true, defaultValue: 0 }) offset: number,
+  ) {
+    return this.postService.findFollowingPosts(user.id, limit, offset);
   }
 
   @Query(() => PaginatedPosts, { name: 'searchPosts' })
+  @UseGuards(OptionalAuthGuard)
   async searchPosts(@Args('searchPostsInput') searchPostsInput: SearchPostsInput) {
     return this.postService.searchPosts(searchPostsInput);
   }
 
   @Query(() => Post, { name: 'post' })
+  @UseGuards(OptionalAuthGuard)
   async findOne(@Args('id', { type: () => Int }) id: number) {
     const { post } = await this.postService.findOne(id);
     if (!post) {

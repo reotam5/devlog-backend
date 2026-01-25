@@ -36,6 +36,8 @@
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/typeorm": "^11.0.0",
+    "axios": "^1.13.2",
+    "cheerio": "^1.2.0",
     "graphql": "^16.12.0",
     "jwks-rsa": "^3.2.0",
     "mysql2": "^3.16.0",

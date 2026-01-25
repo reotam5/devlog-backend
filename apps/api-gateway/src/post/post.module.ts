@@ -11,8 +11,10 @@ import { Tag } from './entities/tag.entity';
 import { PostResolver } from './post.resolver';
 import { PostService } from './post.service';
 
+import { UserModule } from '../user/user.module';
+
 @Module({
-  imports: [TypeOrmModule.forFeature([Post, User, Comment, Log, Tag])],
-  providers: [PostResolver, PostService, UserService, CommentService, LogService],
+  imports: [TypeOrmModule.forFeature([Post, User, Comment, Log, Tag]), UserModule],
+  providers: [PostResolver, PostService, CommentService, LogService],
 })
 export class PostModule { }

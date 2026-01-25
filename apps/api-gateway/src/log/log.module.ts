@@ -8,8 +8,10 @@ import { Log } from './entities/log.entity';
 import { LogResolver } from './log.resolver';
 import { LogService } from './log.service';
 
+import { UserModule } from '../user/user.module';
+
 @Module({
-  imports: [TypeOrmModule.forFeature([Log, Comment, User])],
-  providers: [LogResolver, LogService, CommentService, UserService],
+  imports: [TypeOrmModule.forFeature([Log, Comment, User]), UserModule],
+  providers: [LogResolver, LogService, CommentService],
 })
-export class LogModule {}
+export class LogModule { }
