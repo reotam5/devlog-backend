@@ -8,7 +8,9 @@ import { OtherUser } from '../user/entity/other-user.entity';
 import { User } from '../user/entity/user.entity';
 import { UserService } from '../user/user.service';
 import { CreatePostInput } from './dto/create-post.input';
+import { SearchPostsInput } from './dto/search-posts.input';
 import { UpdatePostInput } from './dto/update-post.input';
+import { PaginatedPosts } from './entities/paginated-posts.entity';
 import { Post } from './entities/post.entity';
 import { Tag } from './entities/tag.entity';
 import { PostService } from './post.service';
@@ -71,6 +73,11 @@ export class PostResolver {
     return posts;
   }
 
+  @Query(() => PaginatedPosts, { name: 'searchPosts' })
+  async searchPosts(@Args('searchPostsInput') searchPostsInput: SearchPostsInput) {
+    return this.postService.searchPosts(searchPostsInput);
+  }
+
   @Query(() => Post, { name: 'post' })
   async findOne(@Args('id', { type: () => Int }) id: number) {
     const { post } = await this.postService.findOne(id);
@@ -81,8 +88,19 @@ export class PostResolver {
   }
 
   @Query(() => [Tag], { name: 'tags' })
-  async getTags() {
-    return this.postService.getTags();
+  async tags() {
+    return this.postService.findAllTags();
+  }
+
+  @Query(() => [Tag], { name: 'popularTags' })
+  async popularTags(@Args('limit', { type: () => Int, nullable: true, defaultValue: 3 }) limit: number) {
+    return this.postService.findPopularTags(limit);
+  }
+
+  @Mutation(() => Post)
+  async incrementPostViewCount(@Args('id', { type: () => Int }) id: number) {
+    const { post } = await this.postService.incrementViewCount(id);
+    return post;
   }
 
   @Mutation(() => Post)

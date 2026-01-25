@@ -13,6 +13,10 @@ export class Tag {
     @Field(() => String)
     name: string;
 
+    @Column({ nullable: true })
+    @Field(() => String, { nullable: true })
+    icon?: string;
+
     @ManyToMany(() => Post, (post) => post.tags)
     posts: Post[];
 }

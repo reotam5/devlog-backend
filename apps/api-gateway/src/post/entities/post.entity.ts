@@ -27,6 +27,10 @@ export class Post {
   @Field(() => Date)
   updatedAt: Date;
 
+  @Column({ default: 0 })
+  @Field(() => Int)
+  viewCount: number;
+
   @ManyToOne(() => User, (user) => user.posts)
   user: User;
 
